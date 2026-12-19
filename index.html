@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16284E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Cuento">
+<title>Mi Cuento Mágico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#14264A;--card:#FFF8EC;--ink:#FFF8EC;--dark:#14264A;--gold:#F4C45A;--red:#C8453A;--soft:#D9E2F2;--line:#2E4470}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.f{font-family:Fredoka,Nunito,sans-serif}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,4vw,40px);border-bottom:2px solid var(--line)}
+header h1{margin:0;font-size:30px;line-height:1.05;color:var(--gold)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{min-height:52px;padding:0 22px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:800;font-size:18px}
+nav button[aria-current=true]{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+main{max-width:1100px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 48px}
+.note{font-size:14px;color:var(--soft);margin:0 0 16px}
+</style>
+<header>
+<h1>Mi Cuento Mágico</h1>
+<nav aria-label="Secciones">
+<button id="tab-cuento" data-s="cuento">Cuento</button>
+<button id="tab-colorear" data-s="colorear">Colorear</button>
+<button id="tab-ajustes" data-s="ajustes">Personalizar</button>
+<button id="salir" type="button">Salir</button>
+</nav>
+</header>
+<main>
+<p class="note" id="who"></p>
+<style>
+.kids{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 20px}
+.kids span{font-weight:800;color:var(--soft);margin-right:4px}
+.kids button{min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:800;font-size:18px}
+.kids button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.kids .add{border-style:dashed;color:var(--gold)}
+</style>
+<div class="kids" id="kids" role="group" aria-label="¿Quién lee hoy?"></div>
+
+<style>
+.form{background:var(--card);color:var(--dark);border-radius:28px;padding:clamp(20px,4vw,40px);display:grid;gap:20px;max-width:640px}
+.form h2{margin:0;font-size:40px;line-height:1.05}
+.form label{display:grid;gap:6px;font-weight:800}
+.form input,.form select{font:inherit;font-size:20px;min-height:56px;padding:0 16px;border-radius:14px;border:2px solid #B9C3D6;background:#fff;color:var(--dark)}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pills button{min-height:56px;padding:0 24px;border-radius:14px;border:2px solid #B9C3D6;background:#fff;color:var(--dark);font-weight:800}
+.pills button[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.big{min-height:64px;border:0;border-radius:18px;background:var(--red);color:#fff;font-weight:800;font-size:22px;padding:0 28px}
+</style>
+<style>
+.card{background:var(--card);color:var(--dark);border-radius:28px;padding:clamp(20px,4vw,40px);display:grid;gap:18px;max-width:520px;margin:20px auto}
+.card h2{margin:0;font-size:38px;line-height:1.05}
+.card p{margin:0;font-size:18px;line-height:1.5}
+.card label{display:grid;gap:6px;font-weight:800}
+.card input{font:inherit;font-size:20px;min-height:56px;padding:0 16px;border-radius:14px;border:2px solid #B9C3D6;background:#fff;color:var(--dark)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#EEF1F7;border-radius:16px;padding:6px}
+.seg button{min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--dark);font-weight:800;font-size:18px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.msg{min-height:22px;color:#B3261E;font-weight:700}
+.ok{color:#1E7D47}
+.brand{text-align:center;font-size:15px;color:#4A5A78}
+</style>
+<section id="auth" hidden>
+<form class="card" id="authForm" novalidate>
+<h2>Mi Cuento Mágico</h2>
+<p>Cuentos navideños donde tu peque es el protagonista.</p>
+<div class="seg" role="group" aria-label="Entrar o crear cuenta">
+<button type="button" id="modoEntrar" aria-pressed="true">Entrar</button>
+<button type="button" id="modoCrear" aria-pressed="false">Crear cuenta</button>
+</div>
+<label id="lblNombre" hidden>Tu nombre
+<input id="aNombre" autocomplete="name" maxlength="60" placeholder="Ej. Laura Pérez">
+</label>
+<label>Correo
+<input id="aCorreo" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+</label>
+<label>Contraseña
+<input id="aPass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+</label>
+<div class="msg" id="aMsg" role="alert"></div>
+<button class="big" type="submit" id="aBtn">Entrar</button>
+<p class="brand">Una app de Catch Labs</p>
+</form>
+</section>
+<section id="pend" hidden>
+<div class="card">
+<h2 id="pendTitle">¡Gracias!</h2>
+<p>Tu cuenta ya está creada. Solo falta activarla.</p>
+<p><b>Mándanos mensaje por Instagram o TikTok a @catch_labs1</b> con tu correo y el paquete que quieres (Individual $119 o Familiar $279). En cuanto confirmemos tu pago, tu cuenta queda activa.</p>
+<button class="big" type="button" id="pendRetry">Ya me activaron, entrar</button>
+<button class="ghost" type="button" id="pendBack" style="color:var(--dark);border-color:#B9C3D6">Volver</button>
+</div>
+</section>
+
+<section id="ajustes" hidden>
+<form class="form" id="perfil">
+<h2>¿Quién es el protagonista?</h2>
+<label>Nombre del niño o niña
+<input id="nombre" autocomplete="off" maxlength="20" placeholder="Ej. Sofía" required>
+</label>
+<div><div style="font-weight:800;margin-bottom:6px">Es…</div>
+<div class="pills" id="genero">
+<button type="button" data-g="o" aria-pressed="true">Niño</button>
+<button type="button" data-g="a" aria-pressed="false">Niña</button>
+</div></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+<label>Edad
+<input id="edad" type="number" min="1" max="14" inputmode="numeric" placeholder="Ej. 5">
+</label>
+<label>Cumpleaños
+<input id="cumple" type="date">
+</label>
+</div>
+<label>¿Quién lo acompaña en la aventura?
+<select id="tipo">
+<optgroup label="Su mascota">
+<option value="perro">Su perrito</option>
+<option value="gato">Su gatito</option>
+<option value="conejo">Su conejito</option>
+<option value="pajaro">Su pajarito</option>
+</optgroup>
+<optgroup label="Su amigo o amiga">
+<option value="amigo">Su amigo</option>
+<option value="amiga">Su amiga</option>
+</optgroup>
+</select>
+</label>
+<label>¿Cómo se llama?
+<input id="mascota" autocomplete="off" maxlength="20" placeholder="Ej. Max, Ana, Diego" required>
+</label>
+<div class="msg" id="fMsg" role="alert"></div>
+<button class="big" type="submit" id="fBtn">Guardar y leer</button>
+<button class="ghost" type="button" id="borrar" hidden style="color:#B3261E;border-color:#E6B8B3">Borrar este perfil</button>
+</form>
+</section>
+
+<style>
+.book{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;gap:16px;scrollbar-width:none}
+.book::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:center;background:var(--card);color:var(--dark);border-radius:28px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.pg svg{width:100%;height:100%;min-height:240px;display:block;background:#1d3463}
+.pg .tx{padding:clamp(20px,4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.pg h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
+.pg p{margin:0;font-size:clamp(20px,2.4vw,26px);line-height:1.45}
+.pg b{color:var(--red)}
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.ctrl button{min-width:120px}
+.ctrl .num{font-weight:800;color:var(--soft)}
+.ghost{min-height:64px;border:2px solid var(--line);border-radius:18px;background:transparent;color:var(--ink);font-weight:800;font-size:20px;padding:0 22px}
+.ghost:disabled,.big:disabled{opacity:.35;cursor:default}
+.stories{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.stories button{min-height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:800}
+.stories button[aria-pressed=true]{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+</style>
+<section id="cuento" hidden>
+<div class="stories" id="stories" role="group" aria-label="Elige un cuento"></div>
+<div class="book" id="book" tabindex="0" aria-label="Páginas del cuento"></div>
+<div class="ctrl">
+<button class="ghost" id="prev" aria-label="Página anterior">‹ Atrás</button>
+<span class="num" id="num"></span>
+<button class="big" id="next" aria-label="Página siguiente">Siguiente ›</button>
+</div>
+</section>
+
+<style>
+.studio{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.paper{background:#fff;border-radius:28px;padding:12px;grid-column:span 2}
+@media(max-width:700px){.paper{grid-column:auto}}
+.paper svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.paper .a{cursor:pointer;transition:fill .15s}
+.tools{display:grid;gap:18px}
+.tools h2{margin:0;font-size:32px;line-height:1.05;color:var(--gold)}
+.colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.colors button{aspect-ratio:1;min-height:52px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 2px var(--line)}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 5px var(--gold)}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.picks button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:800}
+.picks button[aria-pressed=true]{background:var(--card);color:var(--dark);border-color:var(--card)}
+</style>
+<section id="colorear" hidden>
+<div class="studio">
+<div class="paper" id="paper"></div>
+<div class="tools">
+<h2 id="hola">¡A colorear!</h2>
+<div class="colors" id="colors" role="group" aria-label="Colores"></div>
+<div class="picks" id="picks" role="group" aria-label="Dibujos"></div>
+<button class="ghost" id="limpiar">Borrar este dibujo</button>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='cuentoMagico.v1';
+let st={screen:'cuento',story:0,page:0,draw:'arbol',color:'#C8453A',fills:{},fillsById:{},p:{nombre:'',g:'o',mascota:'',tipo:'perro',edad:'',cumple:''},kids:[],cur:0,limit:1,token:'',user:'',plan:''};
+try{const s=JSON.parse(localStorage.getItem(K));if(s){for(const k of ['story','draw','color','fillsById','token','cur'])if(s[k]!=null)st[k]=s[k]}}catch(e){}
+const PETS={perro:['perrito','¡Guau, guau!'],gato:['gatito','¡Miau!'],conejo:['conejito','¡Snif, snif!'],pajaro:['pajarito','¡Pío, pío!'],amigo:['amigo','¡Órale!'],amiga:['amiga','¡Órale!']};
+const FRIEND={amigo:1,amiga:1};
+const blank=()=>({id:'',nombre:'',g:'o',mascota:'',tipo:'perro',edad:'',cumple:''});
+function ensureKids(){if(!Array.isArray(st.kids))st.kids=[];if(!(st.cur>=0&&st.cur<st.kids.length))st.cur=0}
+function syncOut(){ensureKids();if(!st.kids.length)return;const k=st.kids[st.cur];st.kids[st.cur]={...k,...st.p};if(k.id)st.fillsById[k.id]=st.fills||{}}
+const save=()=>{syncOut();try{localStorage.setItem(K,JSON.stringify({story:st.story,draw:st.draw,color:st.color,fillsById:st.fillsById,token:st.token,cur:st.cur}))}catch(e){}};
+function loadKid(i){const k=st.kids[i]||blank();st.cur=i;st.p={nombre:k.nombre||'',g:k.g||'o',mascota:k.mascota||'',tipo:k.tipo||'perro',edad:k.edad||'',cumple:k.cumple||''};st.fills=(k.id&&st.fillsById[k.id])||{}}
+const isBday=k=>{if(!k.cumple)return false;const d=new Date();return k.cumple.slice(5)===String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function drawKids(){
+ensureKids();const saved=st.kids.filter(k=>k.id);
+if(!st.token||!saved.length){$('kids').innerHTML='';return}
+let h='<span>¿Quién lee hoy?</span>';
+h+=st.kids.map((k,i)=>k.id||i===st.cur?`<button type="button" data-k="${i}" aria-pressed="${i===st.cur}">${esc(k.nombre||'Nuevo')}${isBday(k)?' · ¡Feliz cumpleaños!':''}</button>`:'').join('');
+if(saved.length<st.limit&&st.kids.length<=saved.length)h+='<button type="button" class="add" data-add="1">+ Agregar niño</button>';
+$('kids').innerHTML=h;
+}
+$('kids').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;syncOut();
+if(b.dataset.add){st.kids=st.kids.filter(k=>k.id);st.kids.push(blank());loadKid(st.kids.length-1);save();show('ajustes');return}
+const target=st.kids[+b.dataset.k];if(!target)return;st.kids=st.kids.filter(k=>k.id||k===target);loadKid(st.kids.indexOf(target));st.page=0;save();show(target.id?(st.screen==='ajustes'?'cuento':st.screen):'ajustes')});
+
+/* ---------- servidor (Apps Script) ---------- */
+const API_URL='https://script.google.com/macros/s/AKfycbzUwbJnfVyTjbOUCzQERRHHHNmduVZM1tUL2QlSHu7WnFaJclS_phvZji07JLApsmja/exec';
+const api=async(fn,...args)=>{const r=await fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+function applySession(r,selectId){
+if(!r||r.salir){st.token='';save();authMode('entrar');screen('auth');return}
+if(r.pendiente){$('pendTitle').textContent='¡Gracias, '+(r.nombre||'')+'!';screen('pend');return}
+st.token=r.token;st.user=r.nombre;st.plan=r.paquete;st.limit=r.limite||1;
+st.kids=(r.ninos||[]).map(k=>({...k}));
+let i=selectId?st.kids.findIndex(k=>k.id===selectId):st.cur;if(!(i>=0&&i<st.kids.length))i=0;loadKid(i);save();
+$('who').textContent='Hola, '+st.user+' · Paquete '+st.plan+' ('+st.limit+(st.limit===1?' niño':' niños')+')';
+if(!st.kids.length){st.kids=[blank()];loadKid(0);show('ajustes');return}
+show(selectId?'cuento':(st.screen==='ajustes'||!['cuento','colorear'].includes(st.screen)?'cuento':st.screen));
+}
+let mode='entrar';
+function authMode(m){mode=m;$('modoEntrar').setAttribute('aria-pressed',m==='entrar');$('modoCrear').setAttribute('aria-pressed',m==='crear');$('lblNombre').hidden=m!=='crear';$('aBtn').textContent=m==='crear'?'Crear mi cuenta':'Entrar';$('aPass').autocomplete=m==='crear'?'new-password':'current-password';$('aMsg').textContent=''}
+$('modoEntrar').addEventListener('click',()=>authMode('entrar'));
+$('modoCrear').addEventListener('click',()=>authMode('crear'));
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('aBtn');const t=b.textContent;b.disabled=true;b.textContent='Un momento…';$('aMsg').textContent='';
+try{const r=mode==='crear'?await api('registrar',$('aNombre').value,$('aCorreo').value,$('aPass').value):await api('entrar',$('aCorreo').value,$('aPass').value);
+if(r&&r.error){$('aMsg').textContent=r.error}else{$('aPass').value='';applySession(r)}}
+catch(err){$('aMsg').textContent='No se pudo conectar. Revisa tu internet e intenta de nuevo.'}
+b.disabled=false;b.textContent=t});
+$('pendRetry').addEventListener('click',()=>{authMode('entrar');screen('auth');$('aMsg').textContent='Escribe tu correo y contraseña para entrar.'});
+$('pendBack').addEventListener('click',()=>{authMode('entrar');screen('auth')});
+$('salir').addEventListener('click',async()=>{const t=st.token;st.token='';st.kids=[];save();authMode('entrar');screen('auth');try{await api('salir',t)}catch(e){}});
+function screen(s){const app=['cuento','colorear','ajustes'].includes(s);document.querySelector('nav').hidden=!app;$('who').hidden=!app;$('kids').hidden=!app;for(const id of ['auth','pend','cuento','colorear','ajustes'])$(id).hidden=id!==s}
+
+/* ---------- ilustraciones del cuento ---------- */
+const star=(x,y,r,c='#F4C45A')=>{let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;p+=(x+Math.cos(a)*rr).toFixed(1)+','+(y+Math.sin(a)*rr).toFixed(1)+' '}return `<polygon points="${p}" fill="${c}"/>`};
+const sky=`<rect width="400" height="300" fill="#1d3463"/>`+[[40,40],[120,70],[340,40],[300,110],[70,130],[200,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#FFF8EC"/>`).join('');
+const snow=`<path d="M0 240 Q100 215 200 235 T400 230 V300 H0Z" fill="#EEF3FB"/>`;
+const pine=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="40" width="12" height="20" fill="#7A4B2A"/><polygon points="0,-40 30,10 -30,10" fill="#2E7D4F"/><polygon points="0,-15 38,45 -38,45" fill="#256B42"/></g>`;
+const moon=`<circle cx="320" cy="70" r="34" fill="#F4C45A"/><circle cx="305" cy="60" r="30" fill="#1d3463"/>`;
+const reno=(x,y,s=1,glow=false)=>`<g transform="translate(${x} ${y}) scale(${s})">${glow?'<circle cx="38" cy="-38" r="22" fill="#F4C45A" opacity=".35"/>':''}<path d="M14 -62 L6 -90 M6 -78 L-6 -86 M30 -62 L38 -90 M38 -78 L50 -86" stroke="#7A4B2A" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="-10" cy="0" rx="48" ry="28" fill="#A0663D"/><rect x="-46" y="14" width="10" height="34" rx="5" fill="#7A4B2A"/><rect x="-22" y="16" width="10" height="32" rx="5" fill="#7A4B2A"/><rect x="2" y="16" width="10" height="32" rx="5" fill="#7A4B2A"/><rect x="22" y="14" width="10" height="34" rx="5" fill="#7A4B2A"/><rect x="18" y="-46" width="20" height="40" rx="10" fill="#A0663D"/><circle cx="24" cy="-48" r="22" fill="#A0663D"/><circle cx="20" cy="-52" r="4" fill="#14264A"/><circle cx="44" cy="-40" r="8" fill="#E53935"/></g>`;
+const galleta=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -60 a22 22 0 1 1 0.1 0Z M-14 -18 H14 L42 -6 Q48 2 40 8 L18 2 L22 40 L34 58 Q36 66 28 66 L10 66 L0 44 L-10 66 L-28 66 Q-36 66 -34 58 L-22 40 L-18 2 L-40 8 Q-48 2 -42 -6Z" fill="#C98A4B"/><circle cx="-8" cy="-40" r="3.5" fill="#14264A"/><circle cx="8" cy="-40" r="3.5" fill="#14264A"/><path d="M-8 -30 Q0 -24 8 -30" stroke="#FFF8EC" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="0" cy="10" r="4" fill="#C8453A"/><circle cx="0" cy="24" r="4" fill="#2E7D4F"/></g>`;
+const mono=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="40" r="44" fill="#FFFFFF"/><circle cx="0" cy="-28" r="32" fill="#FFFFFF"/><rect x="-26" y="-12" width="52" height="12" rx="6" fill="#C8453A"/><circle cx="-10" cy="-34" r="4" fill="#14264A"/><circle cx="10" cy="-34" r="4" fill="#14264A"/><polygon points="0,-26 22,-22 0,-18" fill="#C98A4B"/><circle cx="0" cy="26" r="4" fill="#14264A"/><circle cx="0" cy="44" r="4" fill="#14264A"/></g>`;
+const regalo=(x,y,s=1,c='#C8453A')=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-30" y="-24" width="60" height="48" fill="${c}"/><rect x="-34" y="-34" width="68" height="14" fill="${c}"/><rect x="-5" y="-34" width="10" height="58" fill="#F4C45A"/><ellipse cx="-12" cy="-40" rx="12" ry="7" fill="#F4C45A"/><ellipse cx="12" cy="-40" rx="12" ry="7" fill="#F4C45A"/></g>`;
+const cocina=`<rect width="400" height="300" fill="#FBE3C4"/><rect y="200" width="400" height="100" fill="#C98A4B"/><rect x="250" y="90" width="120" height="110" rx="8" fill="#8A97A8"/><rect x="265" y="115" width="90" height="60" rx="6" fill="#14264A"/><rect x="60" y="60" width="110" height="80" fill="#BFE3FF"/><path d="M115 60V140M60 100H170" stroke="#FFF8EC" stroke-width="6"/>`;
+const sala=`<rect width="400" height="300" fill="#2B3F6B"/><rect y="230" width="400" height="70" fill="#7A4B2A"/>`;
+const ventana=`<rect width="400" height="300" fill="#2B3F6B"/><rect x="110" y="40" width="180" height="150" rx="8" fill="#1d3463" stroke="#F4C45A" stroke-width="8"/><path d="M200 40V190M110 115H290" stroke="#F4C45A" stroke-width="6"/><circle cx="150" cy="80" r="2.5" fill="#FFF8EC"/><circle cx="250" cy="70" r="2.5" fill="#FFF8EC"/><circle cx="240" cy="160" r="2.5" fill="#FFF8EC"/><rect y="230" width="400" height="70" fill="#7A4B2A"/>`;
+const santa=`<g transform="translate(200 150)"><circle r="56" fill="#F6D2B4"/><path d="M-56 0 Q-60 70 0 86 Q60 70 56 0 Q30 30 0 26 Q-30 30 -56 0Z" fill="#FFFFFF"/><path d="M-58 -16 Q-40 -86 30 -80 Q70 -76 84 -30 L60 -20 Q50 -50 20 -50 Q-30 -50 -40 -12Z" fill="#C8453A"/><rect x="-62" y="-26" width="124" height="20" rx="10" fill="#FFFFFF"/><circle cx="88" cy="-26" r="12" fill="#FFFFFF"/><circle cx="-18" cy="6" r="5" fill="#14264A"/><circle cx="18" cy="6" r="5" fill="#14264A"/><circle cx="0" cy="20" r="8" fill="#E57373"/></g><path d="M120 240 Q200 210 280 240 L270 262 Q200 236 130 262Z" fill="#C8453A"/>`;
+const ART=[
+sky+moon+snow+`<rect x="70" y="120" width="160" height="150" rx="8" fill="#C8453A"/><polygon points="55,125 150,60 245,125" fill="#8E2F27"/><rect x="105" y="160" width="90" height="70" fill="#F4C45A"/><path d="M150 160V230M105 195H195" stroke="#8E2F27" stroke-width="6"/>`,
+sky+snow+star(260,120,30)+`<path d="M330 30 Q300 70 275 100" stroke="#F4C45A" stroke-width="5" stroke-dasharray="4 10" fill="none"/>`+pine(90,170,1.1),
+sky+snow+star(200,140,70)+`<circle cx="180" cy="130" r="6" fill="#14264A"/><circle cx="220" cy="130" r="6" fill="#14264A"/><path d="M182 158 Q200 172 218 158" stroke="#14264A" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+sky+snow+`<path d="M60 300 Q150 240 220 250 T380 210" stroke="#F4C45A" stroke-width="8" stroke-dasharray="2 16" stroke-linecap="round" fill="none"/>`+star(340,190,16)+pine(80,150,.9)+pine(330,110,.7),
+sky+snow+pine(70,150,1.2)+pine(170,130,1.4)+pine(280,155,1.1)+pine(360,140,.9)+[[150,265],[175,255],[200,262],[225,252]].map(([x,y])=>`<g fill="#7A4B2A"><ellipse cx="${x}" cy="${y}" rx="7" ry="9"/><circle cx="${x-7}" cy="${y-12}" r="3"/><circle cx="${x}" cy="${y-15}" r="3"/><circle cx="${x+7}" cy="${y-12}" r="3"/></g>`).join(''),
+sky+snow+`<rect x="80" y="110" width="240" height="150" fill="#8E2F27"/><polygon points="60,115 200,40 340,115" fill="#FFF8EC"/><rect x="170" y="180" width="60" height="80" rx="30" fill="#F4C45A"/><rect x="100" y="140" width="50" height="40" fill="#F4C45A"/><rect x="250" y="140" width="50" height="40" fill="#F4C45A"/>`,
+sky+snow+pine(200,150,2.2).replace('</g>',star(0,-50,22)+`<circle cx="-20" cy="10" r="7" fill="#C8453A"/><circle cx="18" cy="25" r="7" fill="#F4C45A"/><circle cx="-5" cy="35" r="6" fill="#4FA3E0"/></g>`),
+sky+`<circle cx="80" cy="80" r="40" fill="#F4C45A"/>`+snow+`<path d="M110 190 H290 Q300 190 290 215 Q280 230 250 230 H140 Q110 230 110 200Z" fill="#C8453A"/><path d="M120 235 H300" stroke="#F4C45A" stroke-width="6" stroke-linecap="round"/><rect x="250" y="170" width="40" height="40" rx="4" fill="#2E7D4F"/><path d="M270 170V210M250 190H290" stroke="#F4C45A" stroke-width="5"/>`
+];
+const hop=`<path d="M90 230 Q130 170 170 225 Q210 150 250 215" stroke="#F4C45A" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round" fill="none"/>`;
+const STORIES=[
+{t:'La estrella perdida',art:ART,txt:(N,M,T,S,g,a)=>[
+['La noche mágica',`Era la noche antes de Navidad. ${N} miraba las estrellas por la ventana, junto a su ${T} ${M}.`],
+['¡Una estrella cayó!',`De pronto, una estrellita bajó del cielo y aterrizó en el patio, brillando muy bajito. —${S} —dijo ${M}.`],
+['La estrella perdida',`—Me perdí —dijo la estrellita—. Soy la estrella del árbol de Santa. Sin mí, su trineo no encuentra el camino.`],
+['¡Al rescate!',`${N} no lo pensó dos veces: —¡Nosotros te ayudamos! Se puso su chamarra y, con ${M} a su lado, siguió el rastro de nieve brillante.`],
+['El bosque de pinos',`Cruzaron el bosque, donde los pinos susurraban. ${M} ${a?'buscaba pistas en la nieve':'olfateaba el camino'}: por aquí, por allá… ¡${S}! ¡${a?'Encontró el camino':'Lo encontró'}!`],
+['El taller de Santa',`Al fin llegaron al taller. Los duendes estaban preocupados: el trineo no podía despegar sin la luz de la estrella.`],
+['¡Todo se ilumina!',`${N} subió con cuidado y puso la estrella en la punta del árbol. ¡El taller entero brilló! —Eres muy valiente, ${N} —dijo Santa.`],
+['Un regalo especial',`Esa noche, ${g==='a'?'la pequeña heroína':'el pequeño héroe'} y ${M} volvieron a casa en el trineo. Al despertar, bajo el árbol, había un regalo con el nombre de ${N}… y otro para ${M}. <br><br><span class="f" style="font-size:1.3em">Fin</span>`]]},
+{t:'El reno que no podía volar',art:[
+sky+snow+reno(200,200),
+sky+snow+pine(70,160,1)+pine(340,150,1.1)+reno(200,200),
+sky+snow+hop+reno(290,205,.8),
+sky+snow+reno(200,190,1,true),
+sky+moon+snow+pine(80,200,.8)+pine(320,195,.8)+reno(200,110,.9,true),
+sky+moon+snow+`<rect x="40" y="170" width="120" height="90" fill="#C8453A"/><polygon points="30,175 100,120 170,175" fill="#8E2F27"/><rect x="80" y="200" width="40" height="34" fill="#F4C45A"/>`+reno(290,90,.6,true)],
+txt:(N,M,T,S,g,a)=>[
+['Un ruido en el patio',`Una tarde de diciembre, ${N} y ${M} oyeron un ruido en el patio. Era un renito pequeño, atorado en la nieve. Se llamaba Chispa.`],
+['¿Por qué no vuelas?',`Chispa estaba triste: —Todos los renos de Santa vuelan, pero a mí me da miedo estar tan alto.`],
+['Un saltito a la vez',`${N} tuvo una idea: —¡Practiquemos con saltitos! ${M} saltó primero para enseñarle cómo: —${S}`],
+['Más alto, más alto',`Cada saltito era un poquito más alto. Chispa se reía tanto que… ¡su nariz empezó a brillar!`],
+['¡Está volando!',`Con un último salto, Chispa se elevó por encima de los pinos. —¡Lo lograste! —gritó ${N}, mientras ${M} brincaba de alegría.`],
+['Amigos para siempre',`Chispa regresó con Santa. Pero cada Navidad pasa volando sobre la casa de ${N} y ${M}, y hace brillar su nariz para saludar. <br><br><span class="f" style="font-size:1.3em">Fin</span>`]]},
+{t:'La galleta traviesa',art:[
+cocina+`<rect x="40" y="170" width="170" height="30" fill="#7A4B2A"/>`+galleta(120,120,.8),
+cocina+galleta(160,175,.9)+`<path d="M60 190 H100 M50 215 H90" stroke="#FFF8EC" stroke-width="5" stroke-linecap="round"/>`,
+sala+pine(300,150,1.6).replace('</g>',star(0,-46,16)+'</g>')+regalo(110,240,.8)+regalo(200,250,.6,'#4FA3E0')+galleta(170,180,.7),
+sky+snow+pine(60,150,1)+pine(340,140,1.1)+galleta(200,200,.9),
+sky+snow+mono(240,170,1.1)+galleta(120,215,.7),
+ventana+galleta(200,120,.8)+`<rect x="150" y="190" width="100" height="40" fill="#C8453A"/>`],
+txt:(N,M,T,S,g,a)=>[
+['Galletas de Navidad',`${N} horneaba galletas de jengibre para Navidad. ${M} ${a?'le ayudaba a decorarlas con chispitas de colores':'esperaba bajo la mesa, oliendo ese rico aroma'}.`],
+['¡Se escapó!',`Cuando abrieron el horno, una galleta saltó de la charola y salió corriendo: —¡No me alcanzan, no me alcanzan!`],
+['La gran persecución',`${N} y ${M} la siguieron por toda la sala: junto al árbol, entre los regalos… —${S} —decía ${M}, casi alcanzándola.`],
+['Afuera, en la nieve',`La galleta se detuvo en el patio, mirando la nieve. —Perdón —dijo—. Solo quería ver la Navidad de verdad.`],
+['Un muñeco de nieve',`${N} la entendió. Juntos hicieron un muñeco de nieve enorme, y ${M} le ayudó a ponerle su bufanda roja.`],
+['La galleta más feliz',`Desde ese día, la galleta vive en una cajita junto a la ventana, mirando la nieve con ${N} y ${M} cada Navidad. <br><br><span class="f" style="font-size:1.3em">Fin</span>`]]},
+{t:'Un regalo para Santa',art:[
+ventana+star(150,90,10)+star(250,140,8),
+sala+`<circle cx="130" cy="200" r="34" fill="#C8453A"/><path d="M104 190 Q130 170 156 190 M100 205 Q130 185 160 205 M106 220 Q130 200 154 220" stroke="#8E2F27" stroke-width="4" fill="none"/><path d="M164 200 Q230 160 260 200 T340 210" stroke="#C8453A" stroke-width="18" fill="none" stroke-linecap="round"/>`,
+sala+`<rect x="110" y="70" width="180" height="140" rx="6" fill="#FFF8EC"/><path d="M135 105 H265 M135 130 H265 M135 155 H230" stroke="#8A97A8" stroke-width="5" stroke-linecap="round"/><path d="M200 175 l10 -12 a7 7 0 0 0 -10 -10 a7 7 0 0 0 -10 10z" fill="#C8453A"/>`,
+sala+pine(280,150,1.6).replace('</g>',star(0,-46,16)+'</g>')+regalo(150,240,.9)+`<circle cx="70" cy="250" r="16" fill="#C98A4B"/><rect x="90" y="225" width="22" height="40" rx="4" fill="#FFFFFF"/>`,
+sky+santa,
+ventana+`<rect x="140" y="200" width="120" height="70" rx="6" fill="#FFF8EC" transform="rotate(-4 200 235)"/><path d="M160 225 H240 M160 245 H220" stroke="#8A97A8" stroke-width="5" stroke-linecap="round"/>`+star(200,110,24)],
+txt:(N,M,T,S,g,a)=>[
+['¿Y quién le da a Santa?',`Una noche, ${N} se quedó pensando: Santa les trae regalos a todos los niños… pero, ¿quién le da un regalo a Santa?`],
+['Manos a la obra',`Con estambre rojo, ${N} hizo una bufanda larga, larguísima. ${M} ${a?'le ayudaba a enrollar el estambre: —¡Qué bonita va a quedar!':'jugaba con la bola de estambre: —'+S}`],
+['Una notita',`Después escribió una notita: «Para Santa, para que no tengas frío en tu viaje. Con cariño, ${N} y ${M}».`],
+['Bajo el árbol',`Dejaron el regalo bajo el árbol, junto a unas galletas y un vaso de leche. Luego se fueron a dormir muy emocionados.`],
+['A medianoche',`A medianoche se oyeron cascabeles. Santa encontró el regalo, se puso la bufanda… ¡y sonrió de oreja a oreja!`],
+['Una sorpresa',`En la mañana, la bufanda ya no estaba. En su lugar había una notita: «¡Gracias, ${N} y ${M}! Es el mejor regalo que me han dado. Santa». <br><br><span class="f" style="font-size:1.3em">Fin</span>`]]}
+];
+const cur=()=>STORIES[st.story]||STORIES[0];
+function pages(){
+const p=st.p,N=`<b>${esc(p.nombre||'Tu peque')}</b>`,M=`<b>${esc(p.mascota||'su mascota')}</b>`,[T,S]=PETS[p.tipo]||PETS.perro,g=p.g==='a'?'a':'o';
+return cur().txt(N,M,T,S,g,!!FRIEND[p.tipo]);
+}
+function drawStories(){
+$('stories').innerHTML=STORIES.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===(st.story|0)}">${s.t}</button>`).join('');
+}
+$('stories').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.story=+b.dataset.i;st.page=0;save();drawBook()});
+function drawBook(){
+drawStories();
+const art=cur().art;
+$('book').innerHTML=pages().map(([h,t],i)=>`<article class="pg" aria-label="Página ${i+1}"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[i]}</svg><div class="tx"><h2>${h}</h2><p>${t}</p></div></article>`).join('');
+goPage(st.page,true);
+}
+const total=()=>$('book').children.length;
+function goPage(i,instant){
+const n=total();st.page=Math.max(0,Math.min(n-1,i));
+const el=$('book').children[st.page];if(el)$('book').scrollTo({left:el.offsetLeft-$('book').offsetLeft,behavior:instant?'auto':'smooth'});
+$('num').textContent=`${st.page+1} de ${n}`;$('prev').disabled=st.page===0;$('next').disabled=st.page===n-1;
+}
+$('prev').addEventListener('click',()=>goPage(st.page-1));
+$('next').addEventListener('click',()=>goPage(st.page+1));
+$('book').addEventListener('keydown',e=>{if(e.key==='ArrowRight')goPage(st.page+1);if(e.key==='ArrowLeft')goPage(st.page-1)});
+let tmr;$('book').addEventListener('scroll',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{const b=$('book'),n=total(),i=Math.round(b.scrollLeft/b.clientWidth);if(i!==st.page){st.page=i;$('num').textContent=`${i+1} de ${n}`;$('prev').disabled=i===0;$('next').disabled=i===n-1}},120)});
+
+/* ---------- libro de colorear ---------- */
+const S='stroke="#222" stroke-width="4" stroke-linejoin="round"';
+const DRAW={
+arbol:['Árbol de Navidad',`<rect class="a" id="z0" width="400" height="400"/><path class="a" id="z1" d="M0 330 Q200 300 400 330 V400 H0Z"/><rect class="a" id="z2" x="180" y="290" width="40" height="50"/><polygon class="a" id="z3" points="200,60 280,170 120,170"/><polygon class="a" id="z4" points="200,120 300,230 100,230"/><polygon class="a" id="z5" points="200,180 320,300 80,300"/><polygon class="a" id="z6" points="200,22 211,48 238,48 216,64 224,90 200,74 176,90 184,64 162,48 189,48"/><circle class="a" id="z7" cx="175" cy="150" r="11"/><circle class="a" id="z8" cx="235" cy="205" r="11"/><circle class="a" id="z9" cx="160" cy="260" r="11"/><circle class="a" id="z10" cx="250" cy="275" r="11"/><rect class="a" id="z11" x="60" y="300" width="60" height="50"/><rect class="a" id="z12" x="290" y="310" width="50" height="40"/>`],
+mono:['Muñeco de nieve',`<rect class="a" id="z0" width="400" height="400"/><path class="a" id="z1" d="M0 340 Q200 310 400 340 V400 H0Z"/><circle class="a" id="z2" cx="200" cy="290" r="75"/><circle class="a" id="z3" cx="200" cy="180" r="55"/><circle class="a" id="z4" cx="200" cy="95" r="42"/><rect class="a" id="z5" x="165" y="20" width="70" height="45"/><rect class="a" id="z6" x="145" y="60" width="110" height="12"/><rect class="a" id="z7" x="155" y="128" width="90" height="20" rx="8"/><rect class="a" id="z8" x="215" y="140" width="22" height="55" rx="6"/><polygon class="a" id="z9" points="200,95 245,105 200,110"/><circle class="a" id="z10" cx="185" cy="85" r="6"/><circle class="a" id="z11" cx="215" cy="85" r="6"/><circle class="a" id="z12" cx="200" cy="180" r="8"/><circle class="a" id="z13" cx="200" cy="215" r="8"/><circle class="a" id="z14" cx="200" cy="270" r="9"/>`],
+regalo:['Regalo sorpresa',`<rect class="a" id="z0" width="400" height="400"/><rect class="a" id="z1" x="80" y="180" width="240" height="180"/><rect class="a" id="z2" x="65" y="140" width="270" height="50"/><rect class="a" id="z3" x="180" y="140" width="40" height="220"/><ellipse class="a" id="z4" cx="160" cy="110" rx="50" ry="30" transform="rotate(-20 160 110)"/><ellipse class="a" id="z5" cx="240" cy="110" rx="50" ry="30" transform="rotate(20 240 110)"/><circle class="a" id="z6" cx="200" cy="128" r="18"/><circle class="a" id="z7" cx="125" cy="260" r="16"/><circle class="a" id="z8" cx="275" cy="300" r="16"/><polygon class="a" id="z9" points="270,215 278,233 297,233 282,245 288,263 270,252 252,263 258,245 243,233 262,233"/>`],
+casa:['Casita nevada',`<rect class="a" id="z0" width="400" height="400"/><circle class="a" id="z1" cx="330" cy="70" r="35"/><path class="a" id="z2" d="M0 340 Q200 315 400 340 V400 H0Z"/><rect class="a" id="z3" x="260" y="80" width="35" height="70"/><rect class="a" id="z4" x="90" y="190" width="220" height="155"/><polygon class="a" id="z5" points="70,195 200,90 330,195"/><rect class="a" id="z6" x="175" y="260" width="50" height="85" rx="4"/><rect class="a" id="z7" x="110" y="220" width="45" height="45"/><rect class="a" id="z8" x="245" y="220" width="45" height="45"/><circle class="a" id="z9" cx="200" cy="155" r="20"/>`],
+estrella:['Estrella brillante',`<rect class="a" id="z0" width="400" height="400"/><polygon class="a" id="z1" points="200,40 240,150 355,150 262,218 298,330 200,262 102,330 138,218 45,150 160,150"/><circle class="a" id="z2" cx="200" cy="190" r="40"/><polygon class="a" id="z3" points="60,40 68,60 88,60 72,72 78,92 60,80 42,92 48,72 32,60 52,60"/><polygon class="a" id="z4" points="345,300 352,318 370,318 356,329 361,347 345,336 329,347 334,329 320,318 338,318"/><path class="a" id="z5" d="M0 360 Q200 335 400 360 V400 H0Z"/>`],
+bota:['Bota navideña',`<rect class="a" id="z0" width="400" height="400"/><rect class="a" id="z1" x="120" y="40" width="150" height="50" rx="10"/><path class="a" id="z2" d="M135 90 H255 V250 Q255 330 175 330 H95 Q55 330 55 290 Q55 255 95 250 H135Z"/><circle class="a" id="z3" cx="195" cy="150" r="22"/><circle class="a" id="z4" cx="160" cy="215" r="16"/><path class="a" id="z5" d="M55 290 Q55 255 95 250 H110 V330 H95 Q55 330 55 290Z"/><circle class="a" id="z6" cx="300" cy="80" r="18"/>`],
+campanas:['Campanas',`<rect class="a" id="z0" width="400" height="400"/><path class="a" id="z1" d="M120 140 Q120 90 160 90 Q200 90 200 140 L215 250 H105Z"/><path class="a" id="z2" d="M200 140 Q200 90 240 90 Q280 90 280 140 L295 250 H185Z"/><circle class="a" id="z3" cx="160" cy="268" r="16"/><circle class="a" id="z4" cx="240" cy="268" r="16"/><ellipse class="a" id="z5" cx="170" cy="70" rx="38" ry="22"/><ellipse class="a" id="z6" cx="230" cy="70" rx="38" ry="22"/><circle class="a" id="z7" cx="200" cy="74" r="16"/><path class="a" id="z8" d="M0 340 Q200 320 400 340 V400 H0Z"/>`],
+reno:['Reno',`<rect class="a" id="z0" width="400" height="400"/><path class="a" id="z1" d="M150 120 L120 40 L140 40 L160 90 L170 50 L188 50 L175 120Z"/><path class="a" id="z2" d="M250 120 L280 40 L260 40 L240 90 L230 50 L212 50 L225 120Z"/><ellipse class="a" id="z3" cx="130" cy="150" rx="34" ry="16" transform="rotate(-25 130 150)"/><ellipse class="a" id="z4" cx="270" cy="150" rx="34" ry="16" transform="rotate(25 270 150)"/><ellipse class="a" id="z5" cx="200" cy="200" rx="72" ry="88"/><ellipse class="a" id="z6" cx="200" cy="250" rx="44" ry="34"/><circle class="a" id="z7" cx="200" cy="232" r="18"/><circle class="a" id="z8" cx="172" cy="180" r="10"/><circle class="a" id="z9" cx="228" cy="180" r="10"/><path class="a" id="z10" d="M0 350 Q200 325 400 350 V400 H0Z"/>`]
+};
+const COLORS=['#C8453A','#F28C38','#F4C45A','#7CC46A','#2E7D4F','#4FA3E0','#2B4FA0','#8E5BC2','#F29BB8','#8A5A3B','#9AA3AE','#FFFFFF'];
+const NAMES=['Rojo','Naranja','Amarillo','Verde claro','Verde','Azul claro','Azul','Morado','Rosa','Café','Gris','Blanco (borrar)'];
+$('colors').innerHTML=COLORS.map((c,i)=>`<button type="button" data-c="${c}" aria-label="${NAMES[i]}" style="background:${c}"></button>`).join('');
+$('picks').innerHTML=Object.entries(DRAW).map(([k,[n]])=>`<button type="button" data-d="${k}">${n}</button>`).join('');
+function drawPaper(){
+const [n,svg]=DRAW[st.draw]||DRAW.arbol;
+$('paper').innerHTML=`<svg viewBox="0 0 400 400" role="img" aria-label="Dibujo para colorear: ${n}"><g fill="#fff" ${S}>${svg}</g></svg>`;
+const f=st.fills[st.draw]||{};for(const [id,c] of Object.entries(f)){const el=$('paper').querySelector('#'+id);if(el)el.setAttribute('fill',c)}
+for(const b of $('picks').children)b.setAttribute('aria-pressed',b.dataset.d===st.draw);
+for(const b of $('colors').children)b.setAttribute('aria-pressed',b.dataset.c===st.color);
+const nm=st.p.nombre;$('hola').textContent=nm?`¡A colorear, ${nm}!`:'¡A colorear!';
+}
+$('paper').addEventListener('pointerdown',e=>{const a=e.target.closest('.a');if(!a)return;a.setAttribute('fill',st.color);(st.fills[st.draw]??={})[a.id]=st.color;save()});
+$('colors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.color=b.dataset.c;save();drawPaper()});
+$('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.draw=b.dataset.d;save();drawPaper()});
+$('limpiar').addEventListener('click',()=>{delete st.fills[st.draw];save();drawPaper()});
+
+/* ---------- personalizar ---------- */
+function fillForm(){$('nombre').value=st.p.nombre;$('mascota').value=st.p.mascota;$('tipo').value=st.p.tipo;$('edad').value=st.p.edad||'';$('cumple').value=st.p.cumple||'';$('fMsg').textContent='';$('borrar').hidden=!(st.kids[st.cur]&&st.kids[st.cur].id&&st.kids.filter(k=>k.id).length>0);$('borrar').dataset.sure='';$('borrar').textContent='Borrar este perfil';for(const b of $('genero').children)b.setAttribute('aria-pressed',b.dataset.g===st.p.g)}
+$('genero').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.p.g=b.dataset.g;for(const x of $('genero').children)x.setAttribute('aria-pressed',x.dataset.g===st.p.g)});
+$('perfil').addEventListener('submit',async e=>{e.preventDefault();
+const k={...(st.kids[st.cur]||blank()),nombre:$('nombre').value.trim(),g:st.p.g,mascota:$('mascota').value.trim(),tipo:$('tipo').value,edad:$('edad').value,cumple:$('cumple').value};
+if(!k.nombre||!k.mascota){$('fMsg').textContent='Escribe su nombre y el de su compañero.';return}
+const b=$('fBtn');b.disabled=true;b.textContent='Guardando…';
+try{const r=await api('guardarNino',st.token,k);if(r&&r.error)$('fMsg').textContent=r.error;else{const f=st.fills;applySession(r,r.guardado);if(!k.id&&r.guardado){st.fillsById[r.guardado]=f||{};save()}}}
+catch(err){$('fMsg').textContent='No se pudo guardar. Revisa tu internet e intenta de nuevo.'}
+b.disabled=false;b.textContent='Guardar y leer'});
+$('borrar').addEventListener('click',async()=>{const b=$('borrar');const k=st.kids[st.cur];if(!k||!k.id)return;
+if(!b.dataset.sure){b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez para borrar a '+k.nombre;return}
+b.disabled=true;try{const r=await api('borrarNino',st.token,k.id);delete st.fillsById[k.id];st.cur=0;applySession(r)}catch(err){$('fMsg').textContent='No se pudo borrar. Intenta de nuevo.'}b.disabled=false});
+
+/* ---------- navegación ---------- */
+function show(s){st.screen=s;drawKids();screen(s);for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.s===s);
+if(s==='cuento')drawBook();if(s==='colorear')drawPaper();if(s==='ajustes')fillForm();save()}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.s){if(b.dataset.s!=='ajustes'&&!(st.kids[st.cur]&&st.kids[st.cur].id))return;show(b.dataset.s)}});
+
+authMode('entrar');
+if(st.token){screen('auth');$('aMsg').className='msg ok';$('aMsg').textContent='Entrando…';api('sesion',st.token).then(r=>{$('aMsg').className='msg';$('aMsg').textContent='';applySession(r)}).catch(()=>{$('aMsg').className='msg';$('aMsg').textContent='No se pudo conectar. Revisa tu internet.'})}
+else screen('auth');
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

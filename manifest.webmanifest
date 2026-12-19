@@ -1,0 +1,17 @@
+{
+  "name": "Mi Cuento Mágico",
+  "short_name": "Mi Cuento",
+  "description": "Cuentos navideños donde tu peque es el protagonista. Una app de Catch Labs.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#16284E",
+  "theme_color": "#16284E",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
